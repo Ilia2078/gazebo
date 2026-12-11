@@ -25,10 +25,6 @@ STEP = 0.5
 CONFIRMED = False  # True только после проверки карты, камеры и полигона
 
 
-def flight_time(start):
-    return round(time.monotonic() - start, 2)
-
-
 def detect(img):
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     ref = np.array(SHAPE, np.int32)
@@ -196,9 +192,7 @@ def main():
             led.clear()
         if drone.is_armed() and 'OFFBOARD' in str(drone.flight_mode()).upper():
             drone.land()
-        elapsed = flight_time(start)
-        print("Время полёта:", elapsed, "сек.")
-        report = dict(objects_count=len(objects),objects=objects,flight_time_s=elapsed)
+        report = dict(objects_count=len(objects),objects=objects,flight_time_s=int(time.monotonic()-start))
         text = json.dumps(report,indent=2)
         print(text)
         (out/'report.json').write_text(text)
